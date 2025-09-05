@@ -85,21 +85,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-      })
-
-      if (!error && data.user) {
-        // Create user profile
-        const { error: profileError } = await supabase
-          .from('user_profiles')
-          .insert({
-            id: data.user.id,
+        options: {
+          data: {
             full_name: userData?.full_name || '',
             company_name: userData?.company_name || '',
-          })
-
-        if (profileError) {
-          console.error('Error creating profile:', profileError)
+          }
         }
+      })
+
+      if (error) {
+        console.error('Sign up error:', error.message)
+        return { error }
+      }
+
+      // Profile will be created by the database trigger after email verification
+      if (data.user) {
+        console.log('Please check your email to verify your account')
       }
 
       return { error }
